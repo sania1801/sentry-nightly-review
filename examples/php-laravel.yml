@@ -1,0 +1,38 @@
+# Laravel app: tickets in Jira, the report as a Slack canvas.
+version: 1
+project_name: Acme Bookings
+mode: comment
+
+sentry:
+  org: acme
+  projects: [acme-bookings]
+  platforms: [php-laravel]
+  environment: production
+
+releases:
+  kind: server
+
+noise:
+  ignore_titles:
+    # Reported on purpose when a partner feed sends a booking the app rejects.
+    - "Rejected partner booking"
+
+code:
+  repo_path: .
+  in_app_paths: [app/, routes/]
+
+tracker:
+  type: jira
+  summary_prefix: "Bookings:"
+  labels: [sentry]
+  triage_status: Needs Triage
+  jira:
+    site: acme.atlassian.net
+    project: BOOK
+
+report:
+  destination: slack_canvas
+  slack_channel_id: C0123456789
+
+privacy:
+  person_word: guest

@@ -205,6 +205,14 @@ class ValidateTest(unittest.TestCase):
         self.assertError(config(**{"sentry.issue_url": "https://acme.sentry.io/issues/"}), "{short_id}")
         self.assertError(config(**{"sentry.region_url": "us.sentry.io"}), "https:// URL")
 
+    def test_platforms(self):
+        self.assertClean(config(**{"sentry.platforms": ["python-django", "javascript-react"]}))
+        self.assertClean(config(**{"sentry.platforms": "go"}))
+        self.assertClean(config(**{"sentry.platforms": ["apple-ios"], "releases.kind": "client"}))
+        self.assertWarning(config(**{"sentry.platforms": ["pyhton-django"]}), "did you mean python?")
+        self.assertWarning(config(**{"sentry.platforms": ["flutter"]}), "no platform notes for 'flutter'")
+        self.assertWarning(config(**{"sentry.platforms": ["android"]}), "use client, not server")
+
     def test_timezone(self):
         try:
             from zoneinfo import available_timezones
@@ -248,6 +256,23 @@ class DocsTest(unittest.TestCase):
         given = {}
         vc._flatten(data, "", given, vc.Findings())
         self.assertEqual(sorted(given), sorted(vc.SPEC))
+
+    def test_platform_notes_cover_every_platform(self):
+        text = (SKILL / "references" / "platforms.md").read_text(encoding="utf-8")
+        # GitHub's heading anchors: lower case, punctuation dropped, spaces to hyphens.
+        anchors = {
+            re.sub(r"[^a-z0-9 -]", "", line[3:].strip().lower()).replace(" ", "-")
+            for line in text.splitlines()
+            if line.startswith("## ")
+        }
+        listed = set()
+        for line in text.splitlines():
+            row = re.match(r"^\| (`[a-z]+`(?:, `[a-z]+`)*) \| \[[^\]]+\]\(#([^)]+)\) \|", line)
+            if row:
+                listed.update(re.findall(r"`([a-z]+)`", row.group(1)))
+                self.assertIn(row.group(2), anchors, f"no section for {row.group(2)}")
+        self.assertEqual(listed, set(vc.PLATFORMS))
+        self.assertLessEqual(vc.CLIENT_PLATFORMS, vc.PLATFORMS)
 
 
 class CliTest(unittest.TestCase):

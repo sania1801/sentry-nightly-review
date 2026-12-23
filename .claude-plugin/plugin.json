@@ -1,7 +1,7 @@
 {
   "name": "sentry-nightly-review",
   "description": "Review the last day of Sentry errors, check Jira, GitHub Issues or Linear for existing tickets, and publish a short report. Configured per repository.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "author": {
     "name": "Aliaksandr Parshyn",
     "url": "https://github.com/sania1801"
@@ -9,5 +9,25 @@
   "homepage": "https://github.com/sania1801/sentry-nightly-review",
   "repository": "https://github.com/sania1801/sentry-nightly-review",
   "license": "MIT",
-  "keywords": ["sentry", "triage", "error-monitoring", "jira", "github-issues", "linear", "slack"]
+  "keywords": [
+    "sentry",
+    "triage",
+    "error-monitoring",
+    "jira",
+    "github-issues",
+    "linear",
+    "slack",
+    "python",
+    "javascript",
+    "typescript",
+    "java",
+    "kotlin",
+    "swift",
+    "csharp",
+    "go",
+    "rust",
+    "php",
+    "ruby",
+    "cpp"
+  ]
 }

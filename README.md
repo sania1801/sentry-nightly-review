@@ -2,7 +2,7 @@
 
 An agent skill that reads the last day of Sentry errors for one app and writes a short report: what is new, what is unhandled, what is growing, and which tickets already cover it. Set it to report only, or let it comment on matching tickets and file at most one new ticket per run.
 
-It runs in Claude Code and other agents that load `SKILL.md` skills. It reads Sentry through the Sentry MCP server and works with Jira, GitHub Issues or Linear. Each repository keeps its own settings in `.sentry-review.yml`, so the same skill covers a Rails API, a desktop app and a single-page app.
+It runs in Claude Code and other agents that load `SKILL.md` skills. It reads Sentry through the Sentry MCP server and works with Jira, GitHub Issues or Linear. Each repository keeps its own settings in `.sentry-review.yml`, so the same skill covers a Django API, a Go service, an Android app or a C++ desktop app.
 
 An earlier version has run every weekday against a production app since November 2026.
 
@@ -64,7 +64,7 @@ sentry:
   projects: [acme-api]
 ```
 
-That is enough for a read-only report printed in the session. [`examples/`](examples) has fuller configs: a Rails API with Jira and a Slack canvas, an Electron app with GitHub Issues, and a single-page app with Linear. [`examples/full.yml`](examples/full.yml) sets every key, and the [config reference](skills/sentry-nightly-review/references/config.md) explains them.
+That is enough for a read-only report printed in the session. [`examples/`](examples) has a fuller config for each platform below, with different trackers and report destinations. [`examples/full.yml`](examples/full.yml) sets every key, and the [config reference](skills/sentry-nightly-review/references/config.md) explains them.
 
 To check a config:
 
@@ -73,7 +73,36 @@ pip install pyyaml
 python3 skills/sentry-nightly-review/scripts/validate_config.py .sentry-review.yml
 ```
 
-It reports unknown keys (with a suggestion when it looks like a typo), wrong types, duplicate keys, missing tracker settings, and a Slack channel name where an ID belongs.
+It reports unknown keys (with a suggestion when it looks like a typo), wrong types, duplicate keys, missing tracker settings, a Slack channel name where an ID belongs, and a platform it has no notes for.
+
+## Platforms
+
+The workflow is the same for every language. What differs is the SDK: how it names releases, what a crash looks like, how its frames point at your code, and which of its errors are rarely bugs. Set `sentry.platforms` to your project's Sentry platform, and the review reads the matching [platform notes](skills/sentry-nightly-review/references/platforms.md):
+
+```yaml
+sentry:
+  org: acme
+  projects: [acme-api]
+  platforms: [python-django]
+```
+
+| Language | `platforms` value | Example config |
+|---|---|---|
+| Python (Django, FastAPI, Celery) | `python-django` | [python-django.yml](examples/python-django.yml) |
+| JavaScript and TypeScript on Node.js | `node-express` | [node-api.yml](examples/node-api.yml) |
+| JavaScript and TypeScript in the browser | `javascript-react` | [web-spa.yml](examples/web-spa.yml) |
+| Java and Kotlin (Spring Boot) | `java-spring-boot` | [java-spring-boot.yml](examples/java-spring-boot.yml) |
+| Kotlin and Java (Android) | `android` | [android-app.yml](examples/android-app.yml) |
+| Swift (iOS, macOS) | `apple-ios` | [ios-app.yml](examples/ios-app.yml) |
+| C# (ASP.NET Core) | `dotnet-aspnetcore` | [dotnet-api.yml](examples/dotnet-api.yml) |
+| Go | `go` | [go-service.yml](examples/go-service.yml) |
+| Rust | `rust` | [rust-service.yml](examples/rust-service.yml) |
+| PHP (Laravel) | `php-laravel` | [php-laravel.yml](examples/php-laravel.yml) |
+| Ruby (Rails) | `ruby-rails` | [rails-api.yml](examples/rails-api.yml) |
+| C and C++ | `native` | [cpp-desktop.yml](examples/cpp-desktop.yml) |
+| Electron | `electron` | [electron-desktop.yml](examples/electron-desktop.yml) |
+
+Without `platforms`, the review works the platform out from the first issue it reads. Other SDKs, such as Flutter, React Native or Unity, get the general rules.
 
 ## Run
 
@@ -108,7 +137,7 @@ Whatever the mode:
 .claude-plugin/              plugin and marketplace manifests
 skills/sentry-nightly-review/
   SKILL.md                   the workflow
-  references/                settings, Sentry queries, trackers, destinations, report layout
+  references/                settings, Sentry queries, platform notes, trackers, destinations, report layout
   templates/                 new ticket and recurrence comment
   scripts/validate_config.py config checker
 examples/                    configs and the scheduling guide

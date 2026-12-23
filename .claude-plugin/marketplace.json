@@ -9,7 +9,7 @@
       "name": "sentry-nightly-review",
       "source": "./",
       "description": "Review the last day of Sentry errors, check Jira, GitHub Issues or Linear for existing tickets, and publish a short report. Configured per repository.",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "development",
       "homepage": "https://github.com/sania1801/sentry-nightly-review"
     }

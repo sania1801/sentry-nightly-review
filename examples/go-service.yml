@@ -1,0 +1,36 @@
+# Go service: issues on GitHub, the report saved as a Markdown file.
+# Run it locally; a cloud sandbox would delete the file when the run ends.
+version: 1
+project_name: Acme Ingest
+mode: triage
+
+sentry:
+  org: acme
+  projects: [acme-ingest]
+  platforms: [go]
+  environment: production
+
+releases:
+  # Set at build time with -ldflags; one version runs after each deploy.
+  kind: server
+
+noise:
+  ignore_titles:
+    # The caller went away. "context deadline exceeded" stays: that one is a timeout.
+    - "context canceled"
+
+code:
+  repo_path: .
+  # Go frames name the module path, not the folder.
+  in_app_paths: [github.com/acme/ingest/]
+
+tracker:
+  type: github
+  labels: [bug, sentry]
+  reopen_from: [completed]
+  github:
+    repo: acme/ingest
+
+report:
+  destination: markdown
+  markdown_path: "docs/sentry/{date}.md"

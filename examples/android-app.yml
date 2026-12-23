@@ -1,0 +1,47 @@
+# Android app in Kotlin: people update from the store on their own schedule.
+# Tickets in Jira, the report as a Slack canvas.
+version: 1
+project_name: Acme Shop Android
+mode: triage
+
+sentry:
+  org: acme
+  projects: [acme-shop-android]
+  platforms: [android]
+  environment: production
+
+releases:
+  kind: client
+  # Default release names: package, version name and version code,
+  # as in com.acme.shop@4.18.0+41800.
+  package: com.acme.shop
+  stale_after_minor: 3
+
+noise:
+  ignore_titles:
+    # The device is offline; the app reports these from its own catch blocks.
+    - "Unable to resolve host"
+
+code:
+  repo_path: .
+  # Kotlin and Java frames name packages, not folders.
+  in_app_paths: [com.acme.shop.]
+
+tracker:
+  type: jira
+  summary_prefix: "Android:"
+  labels: [sentry, android]
+  triage_status: Needs Triage
+  reopen_from: [Done]
+  reopen_to: Needs Triage
+  jira:
+    site: acme.atlassian.net
+    project: MOB
+
+limits:
+  # A fix reaches people only with the next store release, so comment less often.
+  comment_cooldown_days: 14
+
+report:
+  destination: slack_canvas
+  slack_channel_id: C0123456789

@@ -1,0 +1,44 @@
+# Spring Boot service in Java and Kotlin: tickets in Jira, the report as one
+# Slack message.
+version: 1
+project_name: Acme Billing
+mode: triage
+
+sentry:
+  org: acme
+  projects: [acme-billing]
+  platforms: [java-spring-boot]
+  environment: production
+
+releases:
+  # Spring Boot's git information makes each release a commit ID.
+  kind: server
+
+noise:
+  ignore_titles:
+    # Clients that hang up before Tomcat finishes writing the response.
+    - "ClientAbortException"
+
+code:
+  repo_path: .
+  # Java and Kotlin frames name packages, not folders.
+  in_app_paths: [com.acme.billing.]
+
+tracker:
+  type: jira
+  summary_prefix: "Billing:"
+  labels: [sentry]
+  triage_status: Needs Triage
+  reopen_from: [Done]
+  reopen_to: Needs Triage
+  jira:
+    site: acme.atlassian.net
+    project: BILL
+
+limits:
+  max_new_tickets: 1
+  max_comments: 3
+
+report:
+  destination: slack_message
+  slack_channel_id: C0123456789

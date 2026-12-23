@@ -7,6 +7,7 @@ mode: comment
 sentry:
   org: acme
   projects: [acme-api]
+  platforms: [ruby-rails]
   environment: production
 
 releases:
@@ -14,9 +15,8 @@ releases:
 
 noise:
   ignore_titles:
-    # Scanners sending malformed Accept headers and query strings.
-    - "ActionDispatch::Http::MimeNegotiation::InvalidType"
-    - "Rack::QueryParser::InvalidParameterError"
+    # Sent on purpose when a card is declined; the payments dashboard tracks these.
+    - "Card declined"
 
 code:
   repo_path: .

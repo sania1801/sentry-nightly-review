@@ -48,6 +48,7 @@ SPEC = {
     "sentry.region_url": Field("str"),
     "sentry.environment": Field("str"),
     "sentry.issue_url": Field("str", "https://{org}.sentry.io/issues/{short_id}/"),
+    "sentry.platforms": Field("list", []),
     "window.hours": Field("int", 24, minimum=1, maximum=168),
     "window.weekend_catchup": Field("bool", True),
     "window.timezone": Field("str", "UTC"),
@@ -95,6 +96,14 @@ SPEC = {
 }
 
 LEVELS = ("fatal", "error", "warning", "info", "debug")
+# The first part of a Sentry platform name (python-django -> python) for every
+# platform that references/platforms.md has notes for.
+PLATFORMS = frozenset({
+    "ruby", "python", "node", "javascript", "electron", "java", "android", "apple", "cocoa",
+    "dotnet", "csharp", "go", "rust", "php", "native", "minidump",
+})
+# Platforms whose users install builds and update them on their own schedule.
+CLIENT_PLATFORMS = frozenset({"electron", "android", "apple", "cocoa"})
 GITHUB_CLOSE_REASONS = ("completed", "not_planned", "duplicate")
 SLACK_ID = re.compile(r"[CGD][A-Z0-9]{6,}")
 GITHUB_REPO = re.compile(r"[\w.-]+/[\w.-]+")
@@ -259,6 +268,16 @@ def _cross_check(v, findings):
         findings.error(f"sentry.region_url: expected an https:// URL, got {region!r}")
     if "{short_id}" not in v["sentry.issue_url"]:
         findings.error("sentry.issue_url: must contain {short_id}")
+    for platform in v["sentry.platforms"]:
+        family = platform.strip().lower().split("-")[0]
+        if family not in PLATFORMS:
+            hint = difflib.get_close_matches(family, sorted(PLATFORMS), n=1)
+            suffix = f" (did you mean {hint[0]}?)" if hint else ""
+            findings.warn(f"sentry.platforms: no platform notes for {platform!r}{suffix}; the general rules apply")
+        elif family in CLIENT_PLATFORMS and v["releases.kind"] == "server":
+            findings.warn(
+                f"releases.kind: people update {platform} apps on their own schedule, so use client, not server"
+            )
 
     if not _known_timezone(v["window.timezone"]):
         findings.error(

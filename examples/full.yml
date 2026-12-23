@@ -23,6 +23,9 @@ sentry:
   environment: production
   # Link template for issues in reports and tickets.
   issue_url: "https://{org}.sentry.io/issues/{short_id}/"
+  # Sentry platform of each project (python-django, java-spring-boot, apple-ios...).
+  # Picks the platform notes the review reads. Empty means it works them out.
+  platforms: [ruby-rails]
 
 window:
   hours: 24
@@ -54,7 +57,8 @@ noise:
 code:
   # The app's git repository; "." is the current folder. Remove to skip the code check.
   repo_path: .
-  # Path prefixes of your own code. Empty means Sentry's in_app flag decides.
+  # Path or module prefixes of your own code (app/, com.acme., github.com/acme/api/).
+  # Empty means Sentry's in_app flag decides.
   in_app_paths: [app/, lib/]
 
 tracker:

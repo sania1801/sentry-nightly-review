@@ -1,0 +1,40 @@
+# Django API with Celery workers: issues on GitHub, and each report posted as a
+# comment on one pinned GitHub issue.
+version: 1
+project_name: Acme Shop
+mode: comment
+
+sentry:
+  org: acme
+  projects: [acme-shop-api, acme-shop-worker]
+  platforms: [python-django, python-celery]
+  environment: production
+
+releases:
+  # Releases are commit SHAs, so the newest one by date is the latest.
+  kind: server
+
+noise:
+  ignore_titles:
+    # Scanners that reach the server by IP address. sentry-python 2.x sends
+    # Django's security log lines as events.
+    - "Invalid HTTP_HOST header"
+
+code:
+  repo_path: .
+  in_app_paths: [shop/, workers/]
+
+tracker:
+  type: github
+  labels: [bug, sentry]
+  # Reopen issues closed as fixed. Not planned and duplicate stay closed.
+  reopen_from: [completed]
+  github:
+    repo: acme/shop
+
+report:
+  destination: github_issue_comment
+  github_issue: acme/shop#1
+
+privacy:
+  person_word: customer

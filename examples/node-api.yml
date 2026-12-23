@@ -1,0 +1,35 @@
+# TypeScript API on Node.js and Express: issues in Linear, the report as a
+# Slack canvas.
+version: 1
+project_name: Acme Gateway
+mode: comment
+
+sentry:
+  org: acme
+  projects: [acme-gateway]
+  platforms: [node-express]
+  environment: production
+
+releases:
+  kind: server
+
+noise:
+  ignore_titles:
+    # Sent on purpose when a partner's webhook fails the signature check.
+    - "Webhook signature mismatch"
+
+code:
+  repo_path: .
+  # Source maps point the compiled dist/ files back to src/.
+  in_app_paths: [src/]
+
+tracker:
+  type: linear
+  labels: [sentry]
+  triage_status: Triage
+  linear:
+    team: API
+
+report:
+  destination: slack_canvas
+  slack_channel_id: C0123456789

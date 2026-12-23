@@ -43,6 +43,7 @@ Placeholders: `{date}` is the run date (YYYY-MM-DD) in `window.timezone`; `{proj
 |---|---|---|
 | `sentry.org` | required | Organization slug. |
 | `sentry.projects` | required | Project slugs. A single string also works. All listed projects are reviewed as one app. |
+| `sentry.platforms` | `[]` | Sentry platform of each project, such as `python-django`, `java-spring-boot` or `apple-ios`. The review reads the matching notes in `platforms.md`. Empty means it works the platform out from the issues. |
 | `sentry.region_url` | `null` | Region URL for Sentry MCP setups that need one, such as `https://us.sentry.io` or `https://de.sentry.io`. |
 | `sentry.environment` | `null` | Limits every query to one environment, such as `production`. |
 | `sentry.issue_url` | `"https://{org}.sentry.io/issues/{short_id}/"` | Link template for issues in reports and tickets. |
@@ -61,7 +62,7 @@ Placeholders: `{date}` is the run date (YYYY-MM-DD) in `window.timezone`; `{proj
 |---|---|---|
 | `releases.kind` | `server` | `server` when one version runs at a time (APIs, web apps). `client` when people update on their own schedule (desktop, mobile, CLI). |
 | `releases.package` | `null` | Package name before the `@` in release names, such as `acme-desktop`. Releases of other packages that report into the same project are ignored. Empty means the package with the most events. |
-| `releases.prerelease_patterns` | `["*-*"]` | Glob patterns for test builds, matched against the version after the last `@`. The default catches `1.5.0-rc.1` and `1.5.0-beta`. |
+| `releases.prerelease_patterns` | `["*-*"]` | Glob patterns for test builds, matched against the version after the last `@`. The default catches `1.5.0-rc.1` and `1.5.0-beta`. Narrow it if your versions contain hyphens for another reason, such as dates. |
 | `releases.stale_after_minor` | `2` | Client apps only: a release this many minor versions behind the latest counts as stale. |
 
 ### noise
@@ -77,7 +78,7 @@ Placeholders: `{date}` is the run date (YYYY-MM-DD) in `window.timezone`; `{proj
 | Key | Default | What it does |
 |---|---|---|
 | `code.repo_path` | `null` | Path to the app's git repository; `.` is the current folder. Leave it empty to skip the code check. |
-| `code.in_app_paths` | `[]` | Path prefixes of your own code, such as `app/` or `src/`. Empty means Sentry's in_app flag decides. |
+| `code.in_app_paths` | `[]` | Path or module prefixes of your own code: `app/` or `src/`, a package such as `com.acme.`, a Go module such as `github.com/acme/api/`. Empty means Sentry's in_app flag decides. |
 
 ### tracker
 
@@ -137,4 +138,4 @@ python3 scripts/validate_config.py .sentry-review.yml          # errors and warn
 python3 scripts/validate_config.py .sentry-review.yml --print  # settings with defaults, as JSON
 ```
 
-The validator catches unknown keys (with a suggestion for typos), wrong types, duplicate keys, a mode that needs a tracker without one, a Slack channel name where an ID belongs, and decision statuses in `tracker.reopen_from`.
+The validator catches unknown keys (with a suggestion for typos), wrong types, duplicate keys, a mode that needs a tracker without one, a Slack channel name where an ID belongs, decision statuses in `tracker.reopen_from`, a platform it has no notes for, and a mobile or desktop platform with `server` releases.

@@ -1,0 +1,34 @@
+# C++ desktop app with native crash reports: people update on their own
+# schedule. Issues on GitHub, the report saved as a Markdown file.
+version: 1
+project_name: Acme Studio
+mode: report
+
+sentry:
+  org: acme
+  projects: [acme-studio]
+  platforms: [native]
+
+releases:
+  kind: client
+  # The app sets its release at startup: acme-studio@3.2.1.
+  package: acme-studio
+
+noise:
+  ignore_issues:
+    # Crashes inside an old graphics driver; the installer now asks people to update it.
+    - ACME-STUDIO-7Q
+
+code:
+  repo_path: .
+  in_app_paths: [src/, libs/core/]
+
+tracker:
+  type: github
+  labels: [crash]
+  github:
+    repo: acme/studio
+
+report:
+  destination: markdown
+  markdown_path: "crash-reports/{date}.md"

@@ -1,0 +1,33 @@
+# ASP.NET Core API in C#: report mode with Jira lookups, the report printed in
+# the session (a scheduled task keeps it in its run log).
+version: 1
+project_name: Acme Payments
+mode: report
+
+sentry:
+  org: acme
+  projects: [acme-payments]
+  platforms: [dotnet-aspnetcore]
+  environment: production
+
+releases:
+  kind: server
+  # Release names look like Acme.Payments@2.4.1+8f3c2e1.
+  package: Acme.Payments
+
+noise:
+  ignore_titles:
+    # Clients that drop the connection in the middle of an upload.
+    - "Unexpected end of request content"
+
+code:
+  repo_path: .
+  # .NET frames name namespaces, not folders.
+  in_app_paths: [Acme.Payments.]
+
+tracker:
+  type: jira
+  summary_prefix: "Payments:"
+  jira:
+    site: acme.atlassian.net
+    project: PAY

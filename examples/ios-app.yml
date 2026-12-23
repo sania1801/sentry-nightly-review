@@ -1,0 +1,37 @@
+# iOS app in Swift: people update from the App Store on their own schedule.
+# Issues on GitHub, the report as one Slack message.
+version: 1
+project_name: Acme Shop iOS
+mode: comment
+
+sentry:
+  org: acme
+  projects: [acme-shop-ios]
+  platforms: [apple-ios]
+  environment: production
+
+releases:
+  kind: client
+  # Default release names: bundle ID, version and build, as in com.acme.shop@4.18.0+812.
+  package: com.acme.shop
+
+noise:
+  ignore_issues:
+    # A crash inside a vendor SDK; the vendor's fix ships in their next release.
+    - ACME-SHOP-IOS-4K
+
+code:
+  repo_path: .
+  # Swift frames name the module and the file, not the folder.
+  in_app_paths: [AcmeShop]
+
+tracker:
+  type: github
+  labels: [bug, ios, sentry]
+  reopen_from: [completed]
+  github:
+    repo: acme/shop-ios
+
+report:
+  destination: slack_message
+  slack_channel_id: C0123456789

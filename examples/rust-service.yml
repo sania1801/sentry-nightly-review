@@ -1,0 +1,25 @@
+# Rust service with no tracker yet: the review only reports, in the session.
+version: 1
+project_name: Acme Router
+mode: report
+
+sentry:
+  org: acme
+  projects: [acme-router]
+  platforms: [rust]
+
+releases:
+  kind: server
+  # sentry::release_name!() names releases after the crate: acme-router@0.9.2.
+  package: acme-router
+
+noise:
+  ignore_titles:
+    # Clients that disconnect before the response is written; the app logs
+    # these at error level.
+    - "Broken pipe (os error 32)"
+
+code:
+  repo_path: .
+  # Rust frames name the crate, with underscores instead of hyphens.
+  in_app_paths: ["acme_router::"]

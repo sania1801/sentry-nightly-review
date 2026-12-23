@@ -11,6 +11,7 @@ Read these when you reach the step that needs them:
 
 - `references/config.md`: every setting, its default, and the modes.
 - `references/sentry.md`: queries, tool pitfalls, and how to tell noise from new bugs.
+- `references/platforms.md`: what differs by language and SDK: release names, crash types, how frames name your code, common noise.
 - `references/trackers.md`: searching, commenting, filing and reopening in Jira, GitHub Issues and Linear.
 - `references/outputs.md`: report destinations and their formatting rules.
 - `references/report-template.md`: report layout, the quiet-day format, the chat summary.
@@ -40,7 +41,7 @@ Read these when you reach the step that needs them:
 
 ## 2. Collect Sentry data
 
-Use the queries in `references/sentry.md`. Add `environment:<sentry.environment>` to every query when it is set. With several projects in `sentry.projects`, query each one and show the project in the tables. For each number you plan to quote, note the query and period that produced it.
+Use the queries in `references/sentry.md`, and read the section of `references/platforms.md` for each entry in `sentry.platforms` before the first one. When that list is empty, read the matching section as soon as the first issue shows the platform. Add `environment:<sentry.environment>` to every query when it is set. With several projects in `sentry.projects`, query each one and show the project in the tables. For each number you plan to quote, note the query and period that produced it.
 
 1. Active issues: unresolved, last seen in the window, sorted by frequency, with counts scoped to the window.
 2. 90-day events and users for the same issues.
@@ -54,7 +55,7 @@ Use the queries in `references/sentry.md`. Add `environment:<sentry.environment>
 
 First, merge issues that are one problem into one candidate: issues the same ticket already covers, the inner and outer catch of one flow, or issues with the same culprit that start within minutes of each other. A merged candidate counts once against the limit and ranks by its total events.
 
-Then rank: unhandled issues first, then handled issues at error or fatal level, then warnings. Within each group, more events in the window go first; on a tie, more affected users. Skip noise. Keep the top `limits.max_candidates`.
+Then rank: unhandled issues first, then handled issues at error or fatal level, then warnings. Events that end the app without an unhandled flag, such as the fatal ANRs and watchdog terminations in `references/platforms.md`, rank with unhandled issues. Within each group, more events in the window go first; on a tie, more affected users. Skip noise. Keep the top `limits.max_candidates`.
 
 For each candidate, collect: first seen, handled or not, level, affected users, events per release, the top in-app stack frame, and any tracker issue Sentry already links to.
 
@@ -76,7 +77,7 @@ Include closed tickets. When a ticket was closed as a duplicate, follow its link
 
 Only when `code.repo_path` points to a git repository. Read only: use `git log`, `git show` and `git grep`. Never switch branches, pull, or edit files.
 
-- Map the top in-app frame to a file and function. In-app means a path under one of `code.in_app_paths`, or Sentry's in_app flag when that list is empty.
+- Map the top in-app frame to a file and function. In-app means a path or module under one of `code.in_app_paths`, or Sentry's in_app flag when that list is empty. Frames can start with a build or deploy folder; match the part inside the repository. `references/platforms.md` says how each platform names files.
 - Check that the code still exists on the default branch, and whether it changed after the latest release that has events (`git log --since=<release date> -- <file>`).
 - A change after the release is a possible fix: name the commit and call it unverified. An issue is fixed only when its events stop on releases that contain the change.
 
