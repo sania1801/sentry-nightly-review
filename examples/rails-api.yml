@@ -1,0 +1,42 @@
+# Rails API: tickets in Jira, the report as a Slack canvas.
+version: 1
+project_name: Acme API
+# Ran in report mode for the first week, then moved to comment mode.
+mode: comment
+
+sentry:
+  org: acme
+  projects: [acme-api]
+  environment: production
+
+releases:
+  kind: server
+
+noise:
+  ignore_titles:
+    # Scanners sending malformed Accept headers and query strings.
+    - "ActionDispatch::Http::MimeNegotiation::InvalidType"
+    - "Rack::QueryParser::InvalidParameterError"
+
+code:
+  repo_path: .
+  in_app_paths: [app/, lib/]
+
+tracker:
+  type: jira
+  summary_prefix: "API:"
+  labels: [sentry, nightly-review]
+  triage_status: Needs Triage
+  reopen_from: [Done]
+  reopen_to: Needs Triage
+  jira:
+    site: acme.atlassian.net
+    project: OPS
+    parent: OPS-100
+
+report:
+  destination: slack_canvas
+  slack_channel_id: C0123456789
+
+privacy:
+  person_word: customer

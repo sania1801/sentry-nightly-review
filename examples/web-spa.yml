@@ -1,0 +1,30 @@
+# Single-page web app: issues in Linear, the report saved as a Markdown file.
+# Run it locally; a cloud sandbox would delete the file when the run ends.
+version: 1
+project_name: Acme Web
+mode: report
+
+sentry:
+  org: acme
+  projects: [acme-web]
+  environment: production
+
+releases:
+  # Browsers pick up a new build on the next page load, so old builds fade within hours.
+  kind: server
+
+noise:
+  ignore_titles:
+    - "ResizeObserver loop"
+    - "Non-Error promise rejection captured"
+
+tracker:
+  type: linear
+  labels: [sentry]
+  triage_status: Triage
+  linear:
+    team: WEB
+
+report:
+  destination: markdown
+  markdown_path: "docs/sentry-reviews/{date}.md"

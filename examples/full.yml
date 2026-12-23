@@ -1,0 +1,112 @@
+# Every setting, with a comment on what it does.
+# Copy what you need into .sentry-review.yml at the root of your repository.
+# Only sentry.org and sentry.projects are required; the rest have defaults
+# (see skills/sentry-nightly-review/references/config.md).
+
+version: 1
+
+# Name used in report titles and ticket text. Defaults to the first project slug.
+project_name: Acme API
+
+# What a run may change:
+#   report   the report only (default)
+#   comment  the report, plus recurrence comments on existing tickets
+#   triage   the above, plus new tickets and reopens, within the limits below
+mode: report
+
+sentry:
+  org: acme
+  projects: [acme-api]
+  # Some Sentry MCP setups need the region: https://us.sentry.io or https://de.sentry.io
+  region_url: null
+  # Limit every query to one environment.
+  environment: production
+  # Link template for issues in reports and tickets.
+  issue_url: "https://{org}.sentry.io/issues/{short_id}/"
+
+window:
+  hours: 24
+  # On Mondays, add 48 hours so the weekend is covered.
+  weekend_catchup: true
+  # Decides when it is Monday and what {date} is.
+  timezone: UTC
+
+releases:
+  # server: one version runs at a time (APIs, web apps)
+  # client: people update on their own schedule (desktop, mobile, CLI)
+  kind: server
+  # Package name before the "@" in release names. Other packages that report
+  # into the same project are ignored. Empty means the package with the most events.
+  package: acme-api
+  # Test builds, matched against the version after the last "@".
+  prerelease_patterns: ["*-*"]
+  # Client apps: releases this many minor versions behind the latest are stale.
+  stale_after_minor: 2
+
+noise:
+  # Levels that are telemetry rather than errors. Counted, never ticketed.
+  levels: [info, debug]
+  # Title substrings of known noise.
+  ignore_titles: []
+  # Short IDs of known noise.
+  ignore_issues: []
+
+code:
+  # The app's git repository; "." is the current folder. Remove to skip the code check.
+  repo_path: .
+  # Path prefixes of your own code. Empty means Sentry's in_app flag decides.
+  in_app_paths: [app/, lib/]
+
+tracker:
+  # none, jira, github or linear
+  type: jira
+  summary_prefix: "API:"
+  labels: [sentry]
+  # Jira or Linear status for a new ticket, set right after it is created.
+  triage_status: Needs Triage
+  # Closed statuses the review may reopen. Empty means never reopen.
+  # Leave out Won't Do, Duplicate and the like: a person decided those.
+  reopen_from: [Done]
+  reopen_to: Needs Triage
+  jira:
+    site: acme.atlassian.net
+    project: OPS
+    issue_type: Bug
+    parent: OPS-100
+  github:
+    repo: null
+  linear:
+    team: null
+    project: null
+
+limits:
+  max_candidates: 5
+  max_new_tickets: 1
+  max_comments: 3
+  # Days before a ticket gets another routine comment. A spike, a newer
+  # release, or a switch from handled to unhandled skips the wait.
+  comment_cooldown_days: 7
+  # A new ticket needs this many events or affected people in 90 days.
+  # An unhandled crash first seen on the latest release skips both.
+  new_ticket_min_events: 10
+  new_ticket_min_users: 2
+
+report:
+  # stdout, markdown, slack_canvas, slack_message or github_issue_comment
+  destination: slack_canvas
+  title: "{project_name} Sentry review: {date}"
+  # short: a few lines on a day with nothing to act on. full: the whole report every time.
+  quiet_day: short
+  markdown_path: "sentry-reviews/{date}.md"
+  # The channel ID, not its name. Slack shows it at the bottom of the channel's About tab.
+  slack_channel_id: C0123456789
+  # An existing canvas whose structure new reports should copy.
+  slack_layout_canvas_id: null
+  # owner/repo#number, for github_issue_comment
+  github_issue: null
+
+privacy:
+  # Word for an affected person: user, customer, driver, patient.
+  person_word: customer
+  # Extra regular expressions; matches are removed from anything the run writes.
+  redact_patterns: []

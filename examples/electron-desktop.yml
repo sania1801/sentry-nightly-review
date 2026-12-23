@@ -1,0 +1,48 @@
+# Electron desktop app: people update on their own schedule, issues live on
+# GitHub, and the report is a single Slack message.
+version: 1
+project_name: Acme Desktop
+mode: triage
+
+sentry:
+  org: acme
+  projects: [acme-desktop]
+  environment: production
+
+releases:
+  kind: client
+  # 3.2.0-beta.1 and similar are test builds.
+  prerelease_patterns: ["*-*"]
+  stale_after_minor: 2
+
+noise:
+  levels: [info, debug]
+  ignore_titles:
+    - "ResizeObserver loop"
+    - "Non-Error promise rejection captured"
+
+code:
+  repo_path: .
+  in_app_paths: [src/main/, src/renderer/]
+
+tracker:
+  type: github
+  summary_prefix: "Desktop:"
+  labels: [bug, sentry]
+  # Reopen issues closed as fixed. Not planned and duplicate stay closed.
+  reopen_from: [completed]
+  github:
+    repo: acme/desktop
+
+limits:
+  max_new_tickets: 1
+  max_comments: 3
+
+report:
+  destination: slack_message
+  slack_channel_id: C0123456789
+
+privacy:
+  # License keys sometimes end up in error messages.
+  redact_patterns:
+    - "LIC-[A-Z0-9]{16}"

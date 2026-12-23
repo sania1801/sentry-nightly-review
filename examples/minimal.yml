@@ -1,0 +1,5 @@
+# The smallest config: a read-only report printed in the session.
+version: 1
+sentry:
+  org: acme
+  projects: [acme-api]
