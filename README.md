@@ -64,7 +64,35 @@ sentry:
   projects: [acme-api]
 ```
 
-That is enough for a read-only report printed in the session. [`examples/`](examples) has a fuller config for each platform below, with different trackers and report destinations. [`examples/full.yml`](examples/full.yml) sets every key, and the [config reference](skills/sentry-nightly-review/references/config.md) explains them.
+That is enough for a read-only report printed in the session.
+
+### Slack and Jira
+
+To post the report in a Slack channel and check Jira for tickets, tell the review where they are:
+
+```yaml
+version: 1
+sentry:
+  org: acme
+  projects: [acme-api]
+tracker:
+  type: jira
+  labels: [sentry]
+  jira:
+    site: acme.atlassian.net
+    project: OPS
+    parent: OPS-100              # epic for new tickets, optional
+report:
+  destination: slack_canvas      # or slack_message
+  slack_channel_id: C0123456789
+```
+
+- `slack_channel_id` is the channel's ID, not its name. Slack shows it at the bottom of the channel's About tab. The report goes to that channel and nowhere else.
+- The review keeps no list of tickets. Each run searches the Jira project for each of the top issues it picks (five by default): by the Sentry short ID, by the exception type and message, and by the failing function. Closed tickets count too, and a ticket closed as a duplicate leads to the one that is still open. Jira search is fuzzy, so the review reads each hit before it calls it a match.
+- It reaches Slack and Jira through the MCP servers listed under Install, with the permissions of the account they are connected to. A channel or project that account can't open doesn't exist for the review. Without the tracker's tools, the run stays in `report` mode and says that tickets weren't checked; without Slack's, it prints the report in the session.
+- The mode is still `report`, so this config only lists the comments and tickets a run would make. See [Modes and safety](#modes-and-safety) before you raise it.
+
+[`examples/`](examples) has a fuller config for each platform below, with GitHub Issues and Linear as well as Jira. [`examples/full.yml`](examples/full.yml) sets every key, and the [config reference](skills/sentry-nightly-review/references/config.md) explains them.
 
 To check a config:
 
