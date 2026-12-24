@@ -22,7 +22,7 @@ Read these when you reach the step that needs them:
 1. Run `date -u` and use that date and weekday. Don't trust your own sense of today's date.
 2. Find the config: the path in the request, else `.sentry-review.yml`, else `.claude/sentry-review.yml`. If there is none, stop and show the minimal config from `references/config.md`.
 3. Check the config. If `python3 -c "import yaml"` succeeds, run `python3 <this skill's folder>/scripts/validate_config.py <config> --print` and use the JSON it prints. Stop on errors, and carry warnings into the report's notes. Without PyYAML, read the YAML yourself, check each key against `references/config.md`, fill the gaps with its defaults, and note in the report that the validator did not run.
-4. Settle the mode. A request may lower it (triage, then comment, then report) but never raise it above the config.
+4. Settle the mode and the limits. A request may lower the mode (triage, then comment, then report) but never raise it above the config. Limits work the same way: a request may lower `limits.max_new_tickets` or `limits.max_comments` for one run ("no new tickets today"), never raise them.
 
    | Mode | Writes allowed |
    |---|---|

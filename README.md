@@ -92,6 +92,19 @@ report:
 - It reaches Slack and Jira through the MCP servers listed under Install, with the permissions of the account they are connected to. A channel or project that account can't open doesn't exist for the review. Without the tracker's tools, the run stays in `report` mode and says that tickets weren't checked; without Slack's, it prints the report in the session.
 - The mode is still `report`, so this config only lists the comments and tickets a run would make. See [Modes and safety](#modes-and-safety) before you raise it.
 
+### How much a run may change
+
+By default a run files at most one ticket and writes at most three comments. Set your own numbers under `limits`:
+
+```yaml
+limits:
+  max_candidates: 10    # issues checked against the tracker per run, up to 20
+  max_new_tickets: 5    # new tickets per run, in triage mode
+  max_comments: 10      # comments on existing tickets per run
+```
+
+A run files tickets and writes comments only for the issues it checks, so keep `max_candidates` at least as high as the other two; the config checker warns when it isn't. A request can lower the limits for one run ("run the Sentry review, no new tickets"), but not raise them.
+
 [`examples/`](examples) has a fuller config for each platform below, with GitHub Issues and Linear as well as Jira. [`examples/full.yml`](examples/full.yml) sets every key, and the [config reference](skills/sentry-nightly-review/references/config.md) explains them.
 
 To check a config:
@@ -101,7 +114,7 @@ pip install pyyaml
 python3 skills/sentry-nightly-review/scripts/validate_config.py .sentry-review.yml
 ```
 
-It reports unknown keys (with a suggestion when it looks like a typo), wrong types, duplicate keys, missing tracker settings, a Slack channel name where an ID belongs, and a platform it has no notes for.
+It reports unknown keys (with a suggestion when it looks like a typo), wrong types, duplicate keys, missing tracker settings, a Slack channel name where an ID belongs, a platform it has no notes for, and ticket or comment limits higher than the number of issues a run checks.
 
 ## Platforms
 
@@ -150,7 +163,7 @@ Start with `report` for a week and read what it would have done. Then move to `c
 
 Whatever the mode:
 
-- One run files at most one ticket and writes at most three comments (`limits`).
+- One run files at most `limits.max_new_tickets` tickets and writes at most `limits.max_comments` comments: one and three unless you change them.
 - A ticket gets a routine comment at most once a week. A spike, a newer release, or a switch from handled to unhandled skips the wait.
 - A new ticket needs 10 events or 2 affected people in 90 days. An unhandled crash first seen in the latest release skips that bar. Events the app sends on purpose, such as a log line at error level, never become tickets.
 - A closed ticket is reopened only when its status is listed in `tracker.reopen_from` and the error is back on a release created after the ticket was closed. Events from older releases are the expected tail of a fix. A ticket closed as Won't Do or Duplicate stays closed and shows up in the report for a person to decide.

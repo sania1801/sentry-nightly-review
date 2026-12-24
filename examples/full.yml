@@ -84,7 +84,11 @@ tracker:
     project: null
 
 limits:
+  # Issues checked against the tracker per run (up to 20). Tickets and
+  # comments go only to these, so keep it at least as high as the next two.
   max_candidates: 5
+  # New tickets per run in triage mode, and comments on existing tickets.
+  # Up to 20 each; 0 turns that action off.
   max_new_tickets: 1
   max_comments: 3
   # Days before a ticket gets another routine comment. A spike, a newer

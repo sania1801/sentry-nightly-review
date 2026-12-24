@@ -104,9 +104,9 @@ Keep Won't Do, Duplicate, Not Planned and Canceled out of `tracker.reopen_from`.
 
 | Key | Default | What it does |
 |---|---|---|
-| `limits.max_candidates` | `5` | Issues checked against the tracker per run. |
-| `limits.max_new_tickets` | `1` | New tickets per run, in `triage` mode. |
-| `limits.max_comments` | `3` | Comments per run. |
+| `limits.max_candidates` | `5` | Issues checked against the tracker per run, up to 20. Tickets and comments go only to these issues, so keep it at least as high as `max_new_tickets` and `max_comments`. |
+| `limits.max_new_tickets` | `1` | New tickets per run, in `triage` mode, up to 20. `0` turns filing off. |
+| `limits.max_comments` | `3` | Comments on existing tickets per run, up to 20. `0` turns commenting off. |
 | `limits.comment_cooldown_days` | `7` | Days before the same ticket gets another routine comment. A spike, a newer release, or a switch from handled to unhandled skips the wait. |
 | `limits.new_ticket_min_events` | `10` | A new ticket needs at least this many events in 90 days... |
 | `limits.new_ticket_min_users` | `2` | ...or at least this many affected people. An unhandled crash first seen on the latest release skips both thresholds. |
@@ -138,4 +138,4 @@ python3 scripts/validate_config.py .sentry-review.yml          # errors and warn
 python3 scripts/validate_config.py .sentry-review.yml --print  # settings with defaults, as JSON
 ```
 
-The validator catches unknown keys (with a suggestion for typos), wrong types, duplicate keys, a mode that needs a tracker without one, a Slack channel name where an ID belongs, decision statuses in `tracker.reopen_from`, a platform it has no notes for, and a mobile or desktop platform with `server` releases.
+The validator catches unknown keys (with a suggestion for typos), wrong types, duplicate keys, a mode that needs a tracker without one, ticket or comment limits above `limits.max_candidates`, a Slack channel name where an ID belongs, decision statuses in `tracker.reopen_from`, a platform it has no notes for, and a mobile or desktop platform with `server` releases.

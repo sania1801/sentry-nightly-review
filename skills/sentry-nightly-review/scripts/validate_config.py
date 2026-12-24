@@ -75,7 +75,7 @@ SPEC = {
     "tracker.linear.team": Field("str"),
     "tracker.linear.project": Field("str"),
     "limits.max_candidates": Field("int", 5, minimum=1, maximum=20),
-    "limits.max_new_tickets": Field("int", 1, minimum=0, maximum=10),
+    "limits.max_new_tickets": Field("int", 1, minimum=0, maximum=20),
     "limits.max_comments": Field("int", 3, minimum=0, maximum=20),
     "limits.comment_cooldown_days": Field("int", 7, minimum=0, maximum=90),
     "limits.new_ticket_min_events": Field("int", 10, minimum=1),
@@ -335,8 +335,13 @@ def _cross_check(v, findings):
 
     if mode == "triage" and v["limits.max_new_tickets"] == 0:
         findings.warn("limits.max_new_tickets is 0, so triage mode will not file tickets")
-    if v["limits.max_new_tickets"] > 3:
-        findings.warn("limits.max_new_tickets above 3 tends to flood the tracker")
+    candidates = v["limits.max_candidates"]
+    for key in ("limits.max_new_tickets", "limits.max_comments"):
+        if v[key] > candidates:
+            findings.warn(
+                f"{key} is {v[key]}, but a run checks only {candidates} issues"
+                f" (limits.max_candidates), so it can't use more than {candidates}"
+            )
 
     if "{date}" not in v["report.title"]:
         findings.warn("report.title has no {date}, so a rerun cannot tell today's report from older ones")

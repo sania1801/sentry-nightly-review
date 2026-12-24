@@ -162,8 +162,16 @@ class ValidateTest(unittest.TestCase):
                 )
 
     def test_limits(self):
-        self.assertError(config(**{"limits.max_new_tickets": 11}), "at most 10")
-        self.assertWarning(config(**{"limits.max_new_tickets": 4}), "flood the tracker")
+        self.assertError(config(**{"limits.max_new_tickets": 21}), "at most 20")
+        self.assertClean(config(**{"limits.max_new_tickets": 5}))
+        self.assertClean(
+            config(**{"limits.max_candidates": 10, "limits.max_new_tickets": 10, "limits.max_comments": 10})
+        )
+        self.assertWarning(config(**{"limits.max_new_tickets": 6}), "checks only 5 issues")
+        self.assertWarning(
+            config(**{"limits.max_candidates": 8, "limits.max_comments": 12}),
+            "limits.max_comments is 12, but a run checks only 8 issues",
+        )
         self.assertWarning(
             config(
                 mode="triage",
